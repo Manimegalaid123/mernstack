@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .response {
+            background: #2d2d2d;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        .inline-form {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .inline-form input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Employee Management API Tester</h1>
+
+        <!-- GET All Employees -->
+        <div class="section">
+            <h2>📋 GET All Employees</h2>
+            <button onclick="getAllEmployees()">Get All Employees</button>
+            <div id="getAllResponse" class="response"></div>
+        </div>
+
+        <!-- GET Employee by ID -->
+        <div class="section">
+            <h2>🔍 GET Employee by ID</h2>
+            <div class="inline-form">
+                <input type="number" id="getEmployeeId" placeholder="Enter Employee ID" value="1">
+                <button onclick="getEmployeeById()">Get Employee</button>
+            </div>
+            <div id="getByIdResponse" class="response"></div>
+        </div>
+
+        <!-- POST Add Employee -->
+        <div class="section">
+            <h2>➕ POST Add New Employee</h2>
+            <div class="form-group">
+                <label>ID:</label>
+                <input type="number" id="addId" placeholder="Employee ID" value="4">
+            </div>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="addName" placeholder="Employee Name" value="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Role:</label>
+                <input type="text" id="addRole" placeholder="Role" value="Designer">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <input type="text" id="addAddress" placeholder="Address" value="Bangalore">
+            </div>
+            <div class="form-group">
+                <label>Salary:</label>
+                <input type="number" id="addSalary" placeholder="Salary" value="40000">
+            </div>
+            <button onclick="addEmployee()">Add Employee</button>
+            <div id="addResponse" class="response"></div>
+        </div>
+
+        <!-- PUT Update Employee -->
+        <div class="section">
+            <h2>✏️ PUT Update Employee</h2>
+            <div class="form-group">
+                <label>Employee ID to Update:</label>
+                <input type="number" id="updateId" placeholder="Employee ID" value="1">
+            </div>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="updateName" placeholder="Employee Name" value="Kanishkaa Updated">
+            </div>
+            <div class="form-group">
+                <label>Role:</label>
+                <input type="text" id="updateRole" placeholder="Role" value="Senior Manager">
+            </div>
+            <div class="form-group">
+                <label>Address:</label>
+                <input type="text" id="updateAddress" placeholder="Address" value="Chennai">
+            </div>
+            <div class="form-group">
+                <label>Salary:</label>
+                <input type="number" id="updateSalary" placeholder="Salary" value="60000">
+            </div>
+            <button onclick="updateEmployee()">Update Employee</button>
+            <div id="updateResponse" class="response"></div>
+        </div>
+
+        <!-- DELETE Employee -->
+        <div class="section">
+            <h2>🗑️ DELETE Employee</h2>
+            <div class="inline-form">
+                <input type="number" id="deleteId" placeholder="Enter Employee ID to Delete" value="3">
+                <button onclick="deleteEmployee()">Delete Employee</button>
+            </div>
+            <div id="deleteResponse" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        // GET All Employees
+        async function getAllEmployees() {
+            try {
+                const response = await fetch(`${API_URL}/employees`);
+                const data = await response.json();
+                document.getElementById('getAllResponse').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('getAllResponse').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // GET Employee by ID
+        async function getEmployeeById() {
+            const id = document.getElementById('getEmployeeId').value;
+            try {
+                const response = await fetch(`${API_URL}/employee/${id}`);
+                const data = await response.json();
+                document.getElementById('getByIdResponse').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('getByIdResponse').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // POST Add Employee
+        async function addEmployee() {
+            const employee = {
+                id: Number(document.getElementById('addId').value),
+                name: document.getElementById('addName').value,
+                role: document.getElementById('addRole').value,
+                address: document.getElementById('addAddress').value,
+                salary: Number(document.getElementById('addSalary').value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/addemployee`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(employee)
+                });
+                const data = await response.json();
+                document.getElementById('addResponse').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('addResponse').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // PUT Update Employee
+        async function updateEmployee() {
+            const id = document.getElementById('updateId').value;
+            const employee = {
+                name: document.getElementById('updateName').value,
+                role: document.getElementById('updateRole').value,
+                address: document.getElementById('updateAddress').value,
+                salary: Number(document.getElementById('updateSalary').value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/updateemployee/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(employee)
+                });
+                const data = await response.json();
+                document.getElementById('updateResponse').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('updateResponse').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // DELETE Employee
+        async function deleteEmployee() {
+            const id = document.getElementById('deleteId').value;
+            try {
+                const response = await fetch(`${API_URL}/deleteemployee/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                document.getElementById('deleteResponse').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('deleteResponse').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // Load all employees on page load
+        window.addEventListener('DOMContentLoaded', getAllEmployees);
+    </script>
+</body>
+</html>

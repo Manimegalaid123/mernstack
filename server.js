@@ -8,9 +8,9 @@ app.use(express.json());
 app.get('/favicon.ico', (req, res) => res.status(204));
 
 let employees = [
-    { id: 1, name: "Karisni", role: "Manager", address: "Chennai", salary: 50000 },
-    { id: 2, name: "Priya", role: "Developer", address: "Erode", salary: 35000 },
-    { id: 3, name: "Divya", role: "Tester", address: "Coimbatore", salary: 30000 }
+    { id: 1, name: "Kamu", role: "Manager", address: "Chennai", salary: 500000 },
+    { id: 2, name: "banu", role: "Developer", address: "Erode", salary: 350000 },
+    { id: 3, name: "janu", role: "Tester", address: "Coimbatore", salary: 300000 }
 ];
 
 
@@ -24,7 +24,7 @@ app.get("/employee/:id", (req, res) => {
     const emp = employees.find(e => e.id === id);
 
     if (!emp) {
-        return res.status(404).json({ message: "Employee not found" });
+        return res.status(404).json({ message: "Employee not found!" });
     }
 
     res.status(200).json(emp);
